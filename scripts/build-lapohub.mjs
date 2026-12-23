@@ -1,7 +1,13 @@
 import { mkdir, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createCanvas } from "@napi-rs/canvas";
+
+let createCanvas;
+try {
+  ({ createCanvas } = await import("@napi-rs/canvas"));
+} catch (error) {
+  if (!error || error.code !== "ERR_MODULE_NOT_FOUND") throw error;
+}
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://lapohub.com";
@@ -935,6 +941,10 @@ function scene(ctx, w, h, a, b) {
 }
 
 async function buildImages() {
+  if (!createCanvas) {
+    console.log("Canvas package not installed; keeping existing images.");
+    return;
+  }
   await writePng("assets/og-lapohub.png", canvasOf(1200, 630, (ctx, w, h) => {
     scene(ctx, w, h, "#1c2433", "#3a2a22");
     ctx.fillStyle = "#e3b15a";
